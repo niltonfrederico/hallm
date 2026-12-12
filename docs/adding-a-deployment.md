@@ -16,7 +16,7 @@ is bootstrapped by `hallm cluster setup` and exposes:
 | Image registry | `unregistry.hallm.local` |
 | Service-private PVCs | `storageClassName: hallm-static` (survives a cluster recreate) |
 | Throwaway PVCs (caches) | `storageClassName: local-path` (wiped on recreate) |
-| Host-shared PVC (RWX) | `claimName: shared-volumes` — backed by `~/.hallm/shared-volumes/` on the host |
+| Host-shared PVC (RWX) | `claimName: shared-volumes` — backed by `~/powah/.hallm-shared-volume/` on the host |
 | Secrets | `secretKeyRef: { name: hallm-env, key: <VAR> }` (synced from `~/.hallm/*.env`) |
 
 ## The four artefacts
@@ -72,7 +72,7 @@ spec:
               mountPath: /var/lib/myapp
             - name: shared         # host-shared scratch space
               mountPath: /data
-              subPath: myapp       # → ~/.hallm/shared-volumes/myapp/
+              subPath: myapp       # → ~/powah/.hallm-shared-volume/myapp/
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -190,7 +190,7 @@ directory, with the same data.
 ### About `shared-volumes`
 
 A pre-installed `ReadWriteMany` PVC backed by the host directory
-`~/.hallm/shared-volumes/`. **Always mount it with a `subPath`** — otherwise
+`~/powah/.hallm-shared-volume/`. **Always mount it with a `subPath`** — otherwise
 two pods stomp on each other and on the host's other files. The subPath
 auto-creates on first mount.
 
@@ -293,7 +293,7 @@ curl -sk https://myapp.hallm.local/health    # Reachable through Traefik
 If you used `shared-volumes`:
 
 ```bash
-ls ~/.hallm/shared-volumes/myapp/            # subPath created on first mount
+ls ~/powah/.hallm-shared-volume/myapp/            # subPath created on first mount
 ```
 
 ## Remove
@@ -304,7 +304,7 @@ hallm container remove myapp
 
 Deletes everything in `k8s/myapp.yaml` plus PVCs / Secrets / ConfigMaps /
 Ingresses labelled `app: myapp` in the namespace. Files written to
-`~/.hallm/shared-volumes/myapp/` are **not** removed — `rm -rf` manually if
+`~/powah/.hallm-shared-volume/myapp/` are **not** removed — `rm -rf` manually if
 you want a clean slate.
 
 ## Common pitfalls
