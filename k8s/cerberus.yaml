@@ -24,6 +24,9 @@ spec:
   isCA: true
   commonName: underworld-ca
   secretName: cerberus-ca-secret
+  # 10 years; the cert-manager default (90d) silently expired the CA.
+  duration: 87600h
+  renewBefore: 720h
   privateKey:
     algorithm: ECDSA
     size: 256
